@@ -3,11 +3,14 @@
   if (typeof module === "object" && module.exports) module.exports = core;
   if (root) root.ManageInstagramFollowersCore = core;
 })(typeof window !== "undefined" ? window : globalThis, function createCore() {
-  function normalizeConnectionUser(user, type) {
+  function normalizeConnectionUser(user, type, connectionOrder = 0) {
     const friendship = user.friendship_status || {};
     return {
       ...user,
       id: String(user.id || user.pk),
+      _connection_order: Number.isFinite(connectionOrder)
+        ? connectionOrder
+        : 0,
       followed_by_viewer:
         user.followed_by_viewer ?? friendship.following ?? type === "Following",
       follows_viewer:
@@ -89,6 +92,18 @@
     if (sort === "name") {
       return result.sort((a, b) =>
         collator.compare(a.full_name || a.username, b.full_name || b.username)
+      );
+    }
+    if (sort === "newest") {
+      return result.sort(
+        (a, b) =>
+          (a._connection_order ?? 0) - (b._connection_order ?? 0)
+      );
+    }
+    if (sort === "oldest") {
+      return result.sort(
+        (a, b) =>
+          (b._connection_order ?? 0) - (a._connection_order ?? 0)
       );
     }
     if (sort === "relationship") {

@@ -12,11 +12,13 @@ const users = [
 test("normalizes both Instagram connection payload shapes", () => {
   const normalized = core.normalizeConnectionUser(
     { pk: 42, friendship_status: { following: true, followed_by: false } },
-    "Following"
+    "Following",
+    7
   );
   assert.equal(normalized.id, "42");
   assert.equal(normalized.followed_by_viewer, true);
   assert.equal(normalized.follows_viewer, false);
+  assert.equal(normalized._connection_order, 7);
 });
 
 test("filters non-followers without including unrelated accounts", () => {
@@ -57,6 +59,22 @@ test("sorts by relationship priority and username", () => {
   assert.deepEqual(
     core.sortUsers(users, "relationship").map((user) => user.id),
     ["1", "3", "4", "2"]
+  );
+});
+
+test("sorts connection order from newest to oldest and back", () => {
+  const orderedUsers = [
+    { ...users[0], _connection_order: 0 },
+    { ...users[1], _connection_order: 1 },
+    { ...users[2], _connection_order: 2 },
+  ];
+  assert.deepEqual(
+    core.sortUsers(orderedUsers, "newest").map((user) => user.id),
+    ["1", "2", "3"]
+  );
+  assert.deepEqual(
+    core.sortUsers(orderedUsers, "oldest").map((user) => user.id),
+    ["3", "2", "1"]
   );
 });
 

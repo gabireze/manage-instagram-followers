@@ -46,7 +46,7 @@ Install directly from the Chrome Web Store:
 4. Review the results or switch between **Following** and **Followers**.
 5. Use search and filters, then click **Follow**, **Unfollow**, or **Cancel Request** to manage each user.
 
-The extension always opens in a fresh Instagram tab for a consistent startup. The main **Find non-followers** action opens the most common workflow directly; the other connection lists appear after that first step.
+The extension always opens in a fresh Instagram tab for a consistent startup. The main **Find non-followers** action opens the most common workflow directly; the other connection lists appear after that first step. Results can be sorted by relationship, newest, oldest, username, or name.
 
 ---
 
@@ -77,7 +77,7 @@ The tests cover relationship normalization, filters, counters, sorting, and foll
 
 O **Manage Instagram Followers** ajuda a descobrir quem não segue você de volta, encontrar conexões mútuas, seguir novos seguidores e organizar com segurança a lista de perfis seguidos. A interface pode ser alternada entre inglês e português.
 
-Ao clicar no ícone, a extensão abre uma nova aba do Instagram. O fluxo principal começa no botão **Encontrar quem não me segue**; depois, as listas **Seguindo** e **Seguidores**, busca, ordenação, atualização manual, filtros com contadores e seleção múltipla ficam disponíveis.
+Ao clicar no ícone, a extensão abre uma nova aba do Instagram. O fluxo principal começa no botão **Encontrar quem não me segue**; depois, as listas **Seguindo** e **Seguidores**, busca, ordenação por relação, mais recentes, mais antigos, usuário ou nome, atualização manual, filtros com contadores e seleção múltipla ficam disponíveis.
 
 ---
 

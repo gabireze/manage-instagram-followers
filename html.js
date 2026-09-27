@@ -116,6 +116,8 @@ const init = () => {
               <label for="sortSelect" data-i18n="sortLabel">Sort</label>
               <select id="sortSelect" class="sort-select data-action-control">
                 <option value="relationship" data-i18n="sortRelationship">Relationship</option>
+                <option value="newest" data-i18n="sortNewest">Newest first</option>
+                <option value="oldest" data-i18n="sortOldest">Oldest first</option>
                 <option value="username" data-i18n="sortUsername">Username</option>
                 <option value="name" data-i18n="sortName">Name</option>
               </select>

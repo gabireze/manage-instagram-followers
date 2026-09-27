@@ -2,9 +2,9 @@
 
 **Manage Instagram Followers**
 
-Effective date / Data de vigência: September 20, 2026 / 20 de setembro de 2026
+Effective date / Data de vigência: September 27, 2026 / 27 de setembro de 2026
 
-Applies to / Aplicável à versão: 1.2.0
+Applies to / Aplicável à versão: 1.2.1
 
 [English](#english) · [Português](#português)
 

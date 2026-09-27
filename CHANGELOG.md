@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- Added newest-first and oldest-first sorting while preserving Instagram's connection order.
+- Added English and Portuguese labels for both chronological sort options.
+
 ## 1.2.0
 
 - Added an elegant responsive dark interface in English and Portuguese.

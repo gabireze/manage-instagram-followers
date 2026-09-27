@@ -36,6 +36,8 @@ const translations = {
     requestedFilter: "Requested",
     sortLabel: "Sort",
     sortRelationship: "Relationship",
+    sortNewest: "Newest first",
+    sortOldest: "Oldest first",
     sortUsername: "Username",
     sortName: "Name",
     refresh: "Refresh",
@@ -143,6 +145,8 @@ const translations = {
     requestedFilter: "Solicitados",
     sortLabel: "Ordenar",
     sortRelationship: "Relação",
+    sortNewest: "Mais recentes primeiro",
+    sortOldest: "Mais antigos primeiro",
     sortUsername: "Usuário",
     sortName: "Nome",
     refresh: "Atualizar",
@@ -511,8 +515,8 @@ searchInput.addEventListener("input", () => {
 });
 sortSelect.addEventListener("change", renderCurrentUsers);
 
-function normalizeConnectionUser(user, type) {
-  return core.normalizeConnectionUser(user, type);
+function normalizeConnectionUser(user, type, connectionOrder) {
+  return core.normalizeConnectionUser(user, type, connectionOrder);
 }
 
 function setLoading(isLoading) {
@@ -596,8 +600,13 @@ async function requestConnections(type) {
     }
 
     if (Array.isArray(data.users)) {
+      // Keep Instagram's paginated sequence so chronological sorting survives
+      // filtering, searching, and cache reconciliation.
+      const pageStartIndex = users.length;
       users.push(
-        ...data.users.map((user) => normalizeConnectionUser(user, type))
+        ...data.users.map((user, index) =>
+          normalizeConnectionUser(user, type, pageStartIndex + index)
+        )
       );
     }
 
@@ -1426,7 +1435,7 @@ document
     const counts = core.countRelationships([...loadedUsers.values()]);
     const report = {
       extension: "Manage Instagram Followers",
-      version: "1.2.0",
+      version: "1.2.1",
       locale: currentLocale,
       view: caller || "home",
       filter: currentFilter,
