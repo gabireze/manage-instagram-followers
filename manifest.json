@@ -1,7 +1,7 @@
 {
   "name": "__MSG_extensionName__",
   "description": "__MSG_extensionDescription__",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "default_locale": "en",
   "author": {
     "name": "Gabriel de Rezende Gonçalves",
@@ -26,11 +26,5 @@
     },
     "default_title": "__MSG_extensionTitle__"
   },
-  "web_accessible_resources": [
-    {
-      "resources": ["core.js", "script.js"],
-      "matches": ["https://*.instagram.com/*"]
-    }
-  ],
   "manifest_version": 3
 }

@@ -1,6 +1,6 @@
 {
   "name": "manage-instagram-followers",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "private": true,
   "scripts": {
     "check": "node --check background.js && node --check html.js && node --check core.js && node --check script.js",

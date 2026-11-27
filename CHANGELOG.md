@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.2
+
+- Fixed connection loading and cross-checked reciprocal relationships when Instagram omits followed accounts from a page.
+- Verified follow, unfollow, and canceled requests with Instagram before updating the list.
+- Added batch follow and a session list for following accounts again after unfollowing.
+- Added exact username lookup on Instagram and improved local search and filters.
+- Reworked the layout for smaller viewports and refined English and Brazilian Portuguese messages.
+
 ## 1.2.1
 
 - Added newest-first and oldest-first sorting while preserving Instagram's connection order.

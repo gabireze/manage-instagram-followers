@@ -9,8 +9,9 @@ Manage Instagram Followers works directly inside Instagram and helps you:
 - Find followers you have not followed back.
 - Search and sort accounts by name, username, or relationship.
 - Follow back, unfollow, or cancel pending requests.
-- Select non-followers and process them one at a time with safety limits.
-- Use the interface in English or Portuguese.
+- Review selected accounts before following or unfollowing them one at a time.
+- Follow again from the list of accounts you unfollowed during the current session.
+- Use the interface in English or Brazilian Portuguese.
 
 Your Instagram credentials and connection data are never sent to the developer. Actions go directly from your browser to Instagram and are verified before the interface changes.
 

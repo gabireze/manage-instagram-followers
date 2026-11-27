@@ -37,32 +37,45 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   return true;
 });
 
-chrome.action.onClicked.addListener(async () => {
-  const targetTab = await chrome.tabs.create({
-    url: "https://www.instagram.com/",
-  });
-  await waitForTab(targetTab.id);
-  await injectExtension(targetTab.id);
+chrome.action.onClicked.addListener(async (activeTab) => {
+  try {
+    const targetTab = /^https:\/\/www\.instagram\.com\/(?!accounts\/)/.test(activeTab.url || "")
+      ? activeTab
+      : await chrome.tabs.create({ url: "https://www.instagram.com/" });
+    await waitForTab(targetTab.id);
+    await injectExtension(targetTab.id);
+  } catch (error) {
+    console.error("Could not open Manage Instagram Followers:", error);
+  }
 });
 
 async function waitForTab(tabId) {
-  const tab = await chrome.tabs.get(tabId);
-  if (tab.status === "complete") return;
-
   return new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => {
+    function finish(error) {
+      clearTimeout(timeout);
       chrome.tabs.onUpdated.removeListener(onUpdated);
-      reject(new Error("Instagram took too long to load."));
+      chrome.tabs.onRemoved.removeListener(onRemoved);
+      if (error) reject(error);
+      else resolve();
+    }
+    const timeout = setTimeout(() => {
+      finish(new Error("Instagram took too long to load."));
     }, 30000);
 
     function onUpdated(updatedTabId, changeInfo) {
       if (updatedTabId !== tabId || changeInfo.status !== "complete") return;
-      clearTimeout(timeout);
-      chrome.tabs.onUpdated.removeListener(onUpdated);
-      resolve();
+      finish();
+    }
+
+    function onRemoved(removedTabId) {
+      if (removedTabId === tabId) finish(new Error("Instagram tab closed."));
     }
 
     chrome.tabs.onUpdated.addListener(onUpdated);
+    chrome.tabs.onRemoved.addListener(onRemoved);
+    chrome.tabs.get(tabId).then((tab) => {
+      if (tab.status === "complete") finish();
+    }, finish);
   });
 }
 
@@ -77,28 +90,7 @@ async function injectExtension(tabId) {
   });
   await chrome.scripting.executeScript({
     target: { tabId },
-    function: injectPageScripts,
+    world: "MAIN",
+    files: ["core.js", "script.js"],
   });
-}
-
-function injectPageScripts() {
-  const sources = ["core.js", "script.js"].map((file) =>
-    chrome.runtime.getURL(file)
-  );
-
-  const loadNext = () => {
-    const source = sources.shift();
-    if (!source) return;
-
-    const script = document.createElement("script");
-    script.src = source;
-    script.onload = () => {
-      script.remove();
-      loadNext();
-    };
-    script.onerror = () => script.remove();
-    (document.head || document.documentElement).appendChild(script);
-  };
-
-  loadNext();
 }

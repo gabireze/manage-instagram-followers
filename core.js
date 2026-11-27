@@ -5,9 +5,15 @@
 })(typeof window !== "undefined" ? window : globalThis, function createCore() {
   function normalizeConnectionUser(user, type, connectionOrder = 0) {
     const friendship = user.friendship_status || {};
+    // pk_id and pk are account IDs. Some responses use a composite id.
+    const id = [user.pk_id, user.pk, user.id].find((value) =>
+      typeof value === "number"
+        ? Number.isSafeInteger(value) && value > 0
+        : typeof value === "string" && /^[1-9]\d*$/.test(value)
+    );
     return {
       ...user,
-      id: String(user.id || user.pk),
+      id: id === undefined ? null : String(id),
       _connection_order: Number.isFinite(connectionOrder)
         ? connectionOrder
         : 0,
@@ -64,23 +70,43 @@
   function filterUsers(users, filter) {
     if (filter === "notFollowingBack") {
       return users.filter(
-        (user) => user.followed_by_viewer && !user.follows_viewer
+        (user) => getRelationshipState(user).tone === "nonFollower"
       );
     }
     if (filter === "mutual") {
       return users.filter(
-        (user) => user.followed_by_viewer && user.follows_viewer
+        (user) => getRelationshipState(user).tone === "mutual"
       );
     }
     if (filter === "notFollowedBack") {
       return users.filter(
-        (user) => !user.followed_by_viewer && user.follows_viewer
+        (user) => getRelationshipState(user).tone === "notFollowedBack"
       );
     }
     if (filter === "requested") {
       return users.filter((user) => user.requested_by_viewer);
     }
     return [...users];
+  }
+
+  function searchUsers(users, query) {
+    const normalize = (value) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+    const term = normalize(query.trim());
+    if (!term) return users;
+    const usernameOnly = term.startsWith("@");
+    const username = usernameOnly ? term.slice(1) : term;
+    return users.filter((user) =>
+      (username && user.username.toLowerCase().includes(username)) ||
+      (!usernameOnly && normalize(user.full_name || "").includes(term))
+    );
+  }
+
+  function getBatchAction(caller, filter, user) {
+    const { tone, action } = getRelationshipState(user);
+    if (filter === "unfollowed") return action === "follow" ? action : null;
+    if (caller === "Following" && tone === "nonFollower") return "unfollow";
+    if (caller === "Followers" && tone === "notFollowedBack") return "follow";
+    return null;
   }
 
   function sortUsers(users, sort, locale = "en") {
@@ -148,29 +174,58 @@
   function reconcileConnectionMaps(following, followers) {
     [following, followers].forEach((connections) => {
       connections?.forEach((user) => {
-        if (following) user.followed_by_viewer = following.has(user.id);
+        if (following) {
+          const entry = following.get(user.id);
+          user.requested_by_viewer =
+            entry?.requested_by_viewer ?? user.requested_by_viewer;
+          user.followed_by_viewer = Boolean(entry && !entry.requested_by_viewer);
+        }
         if (followers) user.follows_viewer = followers.has(user.id);
       });
     });
     return { following, followers };
   }
 
+  function addConfirmedFollowing(following, followers, statuses) {
+    let order = following.size;
+    for (const [id, status] of Object.entries(statuses)) {
+      const follower = followers.get(id);
+      if (!follower || following.has(id) ||
+          (status?.following !== true && status?.outgoing_request !== true)) continue;
+      following.set(id, {
+        ...follower,
+        followed_by_viewer: status.following === true,
+        requested_by_viewer: status.outgoing_request === true,
+        _connection_order: order++,
+      });
+    }
+  }
+
+  function getFriendshipStatus(data) {
+    if (!data || (data.status && data.status !== "ok")) return null;
+    return data.friendship_status ?? data;
+  }
+
   function responseMatchesFriendshipAction(data, action) {
-    const relationship = data?.friendship_status || data;
+    const relationship = getFriendshipStatus(data);
     const following = relationship?.following;
     const outgoingRequest = relationship?.outgoing_request;
     return action === "follow"
       ? following === true || outgoingRequest === true
-      : following === false && outgoingRequest !== true;
+      : following === false && outgoingRequest === false;
   }
 
   return {
+    addConfirmedFollowing,
     countRelationships,
     filterUsers,
+    getFriendshipStatus,
+    getBatchAction,
     getRelationshipState,
     normalizeConnectionUser,
     reconcileConnectionMaps,
     responseMatchesFriendshipAction,
+    searchUsers,
     sortUsers,
   };
 });

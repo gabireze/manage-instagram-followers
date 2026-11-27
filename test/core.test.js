@@ -21,6 +21,37 @@ test("normalizes both Instagram connection payload shapes", () => {
   assert.equal(normalized._connection_order, 7);
 });
 
+test("uses the account primary key without rounding large IDs", () => {
+  const input = { id: "123_456", pk: 9007199254740992, pk_id: "9007199254740993" };
+  assert.equal(core.normalizeConnectionUser(input, "Following").id, input.pk_id);
+  assert.equal(core.normalizeConnectionUser({ id: "123_456" }, "Followers").id, null);
+});
+
+test("keeps a pending request out of reciprocal and non-follower filters", () => {
+  const following = new Map([["1", { id: "1", requested_by_viewer: true }]]);
+  const followers = new Map([["1", { id: "1" }]]);
+  core.reconcileConnectionMaps(following, followers);
+  assert.equal(followers.get("1").requested_by_viewer, true);
+  assert.equal(followers.get("1").followed_by_viewer, false);
+  assert.equal(core.filterUsers([...following.values()], "mutual").length, 0);
+  assert.equal(core.filterUsers([...following.values()], "notFollowingBack").length, 0);
+});
+
+test("unfollow requires explicit confirmation of both relationship flags", () => {
+  for (const data of [
+    { status: "ok" },
+    { following: false },
+    { following: false, outgoing_request: true },
+    { status: "fail", friendship_status: { following: false, outgoing_request: false } },
+  ]) {
+    assert.equal(core.responseMatchesFriendshipAction(data, "unfollow"), false);
+  }
+  assert.equal(core.responseMatchesFriendshipAction({
+    status: "ok",
+    friendship_status: { following: false, outgoing_request: false },
+  }, "unfollow"), true);
+});
+
 test("filters non-followers without including unrelated accounts", () => {
   assert.deepEqual(
     core.filterUsers(users, "notFollowingBack").map((user) => user.id),
@@ -53,6 +84,39 @@ test("counts every relationship state", () => {
     notFollowedBack: 1,
     requested: 1,
   });
+});
+
+test("search combines accent-insensitive names and username-only @ queries with filters", () => {
+  const accounts = [
+    ...users,
+    { id: "5", username: "joaos", full_name: "João da Silva", followed_by_viewer: true, follows_viewer: true },
+    { id: "6", username: "example", full_name: "João Santos", followed_by_viewer: true, follows_viewer: false },
+  ];
+  assert.deepEqual(core.searchUsers(accounts, " joao ").map(({ id }) => id), ["5", "6"]);
+  assert.deepEqual(core.searchUsers(accounts, "@JOAO").map(({ id }) => id), ["5"]);
+  assert.deepEqual(core.searchUsers(core.filterUsers(accounts, "mutual"), "joao").map(({ id }) => id), ["5"]);
+});
+
+test("keeps bulk follow, unfollow and reconnection selections distinct", () => {
+  assert.equal(core.getBatchAction("Following", "notFollowingBack", users[0]), "unfollow");
+  assert.equal(core.getBatchAction("Following", "mutual", users[1]), null);
+  assert.equal(core.getBatchAction("Followers", "notFollowedBack", users[2]), "follow");
+  assert.equal(core.getBatchAction("Following", "unfollowed", { ...users[0], followed_by_viewer: false }), "follow");
+  assert.equal(core.getBatchAction("Following", "unfollowed", users[3]), null);
+});
+
+test("recovers a mutual account missing from a page only when Instagram confirms it", () => {
+  const followers = new Map([["1", { id: "1", follows_viewer: true }], ["2", { id: "2", follows_viewer: true }]]);
+  const following = new Map();
+  core.addConfirmedFollowing(following, followers, {
+    "1": { following: true },
+    "2": { following: false, outgoing_request: false },
+    "3": { following: true },
+  });
+  core.reconcileConnectionMaps(following, followers);
+  assert.deepEqual([...following.keys()], ["1"]);
+  assert.equal(core.getRelationshipState(followers.get("1")).tone, "mutual");
+  assert.equal(core.getRelationshipState(followers.get("2")).tone, "notFollowedBack");
 });
 
 test("sorts by relationship priority and username", () => {

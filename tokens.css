@@ -21,8 +21,8 @@
   --color-danger-soft: oklch(23% 0.055 25);
   --color-danger-ink: oklch(82% 0.11 25);
   --color-shadow: oklch(4% 0.012 285 / 0.62);
-  --font-display: "MIF Display", ui-serif, serif;
-  --font-body: "MIF Body", ui-sans-serif, sans-serif;
+  --font-display: Georgia, Cambria, ui-serif, serif;
+  --font-body: Aptos, "Segoe UI", ui-sans-serif, sans-serif;
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-md: 1.25rem;

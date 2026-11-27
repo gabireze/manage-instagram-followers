@@ -1,7 +1,7 @@
 (() => {
 window.__manageInstagramFollowersDispose?.();
 const lifecycle = new AbortController();
-window.__manageInstagramFollowersDispose = () => lifecycle.abort();
+window.__manageInstagramFollowersDispose = () => closeExtension();
 const core = window.ManageInstagramFollowersCore;
 if (!core) throw new Error("Manage Instagram Followers core failed to load.");
 
@@ -9,35 +9,42 @@ const translations = {
   en: {
     appTitle: "Manage Instagram Followers",
     introTitle: "See who doesn’t follow you back.",
-    introEyebrow: "Connection checkup",
     introBody:
-      "Compare your connections, find non-followers, and clean up your following list.",
-    howItWorks: "How it works",
-    stepCompare: "Compare",
-    stepCompareDetail: "Followers and following",
-    stepReview: "Review",
-    stepReviewDetail: "See the relationship status",
-    stepDecide: "Decide",
-    stepDecideDetail: "Choose who to unfollow",
-    privacyNote: "Your connection data stays in this browser.",
+      "Compare the accounts you follow with the accounts that follow you.",
+    privacyNote: "Your browser communicates directly with Instagram.",
     backHome: "Back to start",
     followingTab: "Following",
     followersTab: "Followers",
     listsLabel: "Connection lists",
+    languageLabel: "Language",
     close: "Close",
     dismiss: "Dismiss message",
     searchLabel: "Search accounts",
-    searchPlaceholder: "Username or name",
-    findNonFollowers: "Find non-followers",
+    searchPlaceholder: "Name or @username",
+    lookupUsername: "Check Instagram",
+    lookupShort: "Check",
+    unfollowedFilter: "Unfollowed this session",
+    seeUnfollowed: "View accounts you unfollowed",
+    followAgain: "Follow again",
+    followedNotice: "You now follow @{username}.",
+    requestedNotice: "Follow request sent to @{username}.",
+    unfollowedNotice: "You unfollowed @{username}.",
+    canceledRequestNotice: "Follow request to @{username} canceled.",
+    followSelected: "Follow selected",
+    batchFollowTitle: "Follow selected accounts?",
+    lookupProgress: "Checking @{username} on Instagram…",
+    lookupError: "Instagram couldn’t check this username. Try again.",
+    lookupNotFound: "Instagram didn’t find @{username} among the accounts you follow.",
+    findNonFollowers: "Find who doesn’t follow you back",
     allFilter: "All",
-    nonFollowersFilter: "Not following you",
+    nonFollowersFilter: "Don’t follow back",
     mutualFilter: "Mutual",
     notFollowedBackFilter: "You don’t follow",
-    requestedFilter: "Requested",
+    requestedFilter: "Pending requests",
     sortLabel: "Sort",
-    sortRelationship: "Relationship",
-    sortNewest: "Newest first",
-    sortOldest: "Oldest first",
+    sortRelationship: "Connection type",
+    sortNewest: "Newest",
+    sortOldest: "Oldest",
     sortUsername: "Username",
     sortName: "Name",
     refresh: "Refresh",
@@ -46,53 +53,57 @@ const translations = {
     loadingConnections: "Comparing your connections…",
     loadingPage: "Comparing your connections… {count} loaded",
     selectedCount: "{count} selected",
+    selectedCountOne: "{count} selected",
     selectAccount: "Select @{username}",
-    selectShown: "Select shown",
-    clearSelection: "Clear",
-    stopBatch: "Stop",
+    selectShown: "Select results",
+    clearSelection: "Clear selection",
+    stopBatch: "Stop batch",
     unfollowSelected: "Unfollow selected",
-    batchProgress: "Unfollowing {current} of {total}…",
-    batchComplete: "Finished: {success} unfollowed, {failed} failed.",
-    batchStopped: "Stopped after {success} completed actions.",
+    batchProgress: "Processing {current} of {total}…",
+    batchComplete: "Actions confirmed by Instagram: {success}.",
+    batchFailed: "Batch stopped. Confirmed actions: {success}. {reason}",
+    batchStopped: "Batch stopped. Confirmed actions: {success}.",
     batchLimitStopped:
-      "Paused at the safety limit after {success} actions. {remaining} remain selected.",
+      "Batch paused at the extension’s safety limit. Confirmed actions: {success}. Accounts still selected: {remaining}.",
     confirmTitle: "Confirm unfollow",
+    confirmCancelTitle: "Cancel follow request?",
     confirmBody: "Unfollow @{username}? This account {relationship}.",
+    confirmCancelRequest: "Cancel your request to follow @{username}?",
     confirmNonFollower: "doesn’t follow you back",
     confirmMutual: "currently follows you",
     confirmBatchTitle: "Unfollow selected accounts?",
     confirmBatchBody:
-      "{count} accounts will be processed one at a time using your current safety settings.",
+      "Accounts selected: {count}. Each action is sent separately and follows your current safety settings.",
     cancel: "Cancel",
     confirmUnfollow: "Unfollow",
     copyDiagnostics: "Copy diagnostic report",
     diagnosticsCopied: "Diagnostic report copied. It contains no usernames, IDs, cookies, or tokens.",
+    diagnosticsCopyFailed: "Couldn’t copy the diagnostic report. Try again.",
     advancedTitle: "Advanced mode",
-    advancedSummary: "Extension limits",
     advancedLabel: "Disable extension safety limits",
     advancedHelp:
       "Instagram’s own limits still apply. Advanced mode turns off after 15 minutes.",
     advancedExpired: "Advanced mode was turned off automatically after 15 minutes.",
-    footerNote:
-      "Actions are verified with Instagram before the interface changes.",
     followingTitle: "Following",
     followersTitle: "Followers",
-    resultCount: "{count} account",
-    resultCountPlural: "{count} accounts",
+    resultCount: "{count} accounts",
+    resultCountOne: "{count} account",
     filteredCount: "{count} of {total} accounts",
     noUsersTitle: "No accounts here",
-    noUsersBody: "Instagram returned an empty list for this view.",
+    noUsersBody: "Instagram hasn’t returned any accounts for this list.",
+    noUnfollowedTitle: "No accounts to follow again",
+    noUnfollowedBody: "Accounts you unfollow with the extension appear here while it’s open.",
     noSearchTitle: "No matching accounts",
     noSearchBody: "Try another username or name.",
-    noFilterTitle: "You’re all caught up",
-    noFilterBody: "No accounts match this filter.",
+    noFilterTitle: "No accounts match this filter",
+    noFilterBody: "Choose a different filter to see other accounts.",
     loginRequired:
       "Log in to Instagram, then reopen the extension to manage your connections.",
     loadError:
       "Instagram couldn’t load this list. Wait a moment and try again.",
     mutual: "You follow each other",
     notFollowingYou: "Doesn’t follow you back",
-    youDontFollow: "You don’t follow back",
+    youDontFollow: "You don’t follow this account",
     neither: "You don’t follow each other",
     requestSent: "Follow request sent",
     follow: "Follow",
@@ -101,107 +112,117 @@ const translations = {
     cancelRequest: "Cancel request",
     followingLoading: "Following…",
     unfollowingLoading: "Unfollowing…",
-    cancellingLoading: "Cancelling…",
+    cancellingLoading: "Canceling…",
     minuteLimit:
-      "You reached the extension’s {action} limit for one minute. Wait before trying again.",
+      "You reached the extension’s per-minute limit. Wait before trying again.",
     hourLimit:
-      "You reached the extension’s {action} limit for one hour. Wait before trying again.",
-    actionFollow: "follow",
-    actionUnfollow: "unfollow",
+      "You reached the extension’s hourly limit. Wait before trying again.",
     instagramBlocked:
-      "Instagram blocked the {action} request: {reason}. Advanced mode only disables this extension’s limits.",
-    instagramRejected: "Instagram rejected the {action} request: {reason}.",
+      "Instagram temporarily restricted this action. Wait before trying again.",
+    instagramRateLimited: "Instagram received too many requests. Wait before trying again.",
+    instagramVerificationRequired: "Open Instagram and complete the account verification before trying again.",
     relationshipUnchanged:
-      "Instagram answered the {action} request, but the relationship didn’t change.",
-    actionFailed: "Instagram couldn’t complete the {action} request.",
+      "Instagram didn’t confirm the change. Refresh the list to check the current status.",
+    actionFailed: "Instagram couldn’t complete this action. Try again.",
   },
   pt: {
     appTitle: "Manage Instagram Followers",
     introTitle: "Veja quem não segue você de volta.",
-    introEyebrow: "Análise de conexões",
     introBody:
-      "Compare suas conexões, encontre quem não segue você e organize a lista de perfis seguidos.",
-    howItWorks: "Como funciona",
-    stepCompare: "Compare",
-    stepCompareDetail: "Seguidores e seguindo",
-    stepReview: "Revise",
-    stepReviewDetail: "Veja o status da relação",
-    stepDecide: "Decida",
-    stepDecideDetail: "Escolha quem deixar de seguir",
-    privacyNote: "Seus dados de conexão permanecem neste navegador.",
+      "Compare as contas que você segue com as contas que seguem você.",
+    privacyNote: "Seu navegador se comunica diretamente com o Instagram.",
     backHome: "Voltar ao início",
     followingTab: "Seguindo",
     followersTab: "Seguidores",
     listsLabel: "Listas de conexões",
+    languageLabel: "Idioma",
     close: "Fechar",
     dismiss: "Dispensar mensagem",
     searchLabel: "Buscar contas",
-    searchPlaceholder: "Nome de usuário ou nome",
-    findNonFollowers: "Encontrar quem não me segue",
-    allFilter: "Todos",
-    nonFollowersFilter: "Não seguem você",
+    searchPlaceholder: "Nome ou @usuário",
+    lookupUsername: "Consultar Instagram",
+    lookupShort: "Consultar",
+    unfollowedFilter: "Deixou de seguir nesta sessão",
+    seeUnfollowed: "Ver quem deixou de seguir",
+    followAgain: "Seguir de novo",
+    followedNotice: "Agora você segue @{username}.",
+    requestedNotice: "Solicitação enviada para @{username}.",
+    unfollowedNotice: "Você deixou de seguir @{username}.",
+    canceledRequestNotice: "Solicitação para @{username} cancelada.",
+    followSelected: "Seguir contas selecionadas",
+    batchFollowTitle: "Seguir as contas selecionadas?",
+    lookupProgress: "Consultando @{username} no Instagram…",
+    lookupError: "Não foi possível consultar esse nome de usuário no Instagram. Tente novamente.",
+    lookupNotFound: "O Instagram não encontrou @{username} entre as contas que você segue.",
+    findNonFollowers: "Ver quem não me segue de volta",
+    allFilter: "Todas",
+    nonFollowersFilter: "Não seguem de volta",
     mutualFilter: "Mútuos",
     notFollowedBackFilter: "Você não segue",
-    requestedFilter: "Solicitados",
+    requestedFilter: "Solicitações pendentes",
     sortLabel: "Ordenar",
-    sortRelationship: "Relação",
-    sortNewest: "Mais recentes primeiro",
-    sortOldest: "Mais antigos primeiro",
-    sortUsername: "Usuário",
+    sortRelationship: "Tipo de conexão",
+    sortNewest: "Mais recentes",
+    sortOldest: "Mais antigos",
+    sortUsername: "Nome de usuário",
     sortName: "Nome",
     refresh: "Atualizar",
     updatedNow: "Atualizado agora",
     updatedMinutes: "Atualizado há {count} min",
     loadingConnections: "Comparando suas conexões…",
     loadingPage: "Comparando suas conexões… {count} carregadas",
-    selectedCount: "{count} selecionados",
+    selectedCount: "{count} selecionadas",
+    selectedCountOne: "{count} selecionada",
     selectAccount: "Selecionar @{username}",
-    selectShown: "Selecionar exibidos",
-    clearSelection: "Limpar",
-    stopBatch: "Parar",
-    unfollowSelected: "Deixar de seguir selecionados",
+    selectShown: "Selecionar resultados",
+    clearSelection: "Limpar seleção",
+    stopBatch: "Parar lote",
+    unfollowSelected: "Deixar de seguir contas selecionadas",
     batchProgress: "Processando {current} de {total}…",
-    batchComplete: "Concluído: {success} removidos, {failed} falharam.",
-    batchStopped: "Processamento interrompido após {success} ações concluídas.",
+    batchComplete: "Ações confirmadas pelo Instagram: {success}.",
+    batchFailed: "Lote interrompido. Ações confirmadas: {success}. {reason}",
+    batchStopped: "Lote interrompido. Ações confirmadas: {success}.",
     batchLimitStopped:
-      "Pausado no limite de segurança após {success} ações. {remaining} continuam selecionadas.",
-    confirmTitle: "Confirmar unfollow",
+      "Lote pausado no limite de segurança da extensão. Ações confirmadas: {success}. Contas ainda selecionadas: {remaining}.",
+    confirmTitle: "Deixar de seguir?",
+    confirmCancelTitle: "Cancelar solicitação para seguir?",
     confirmBody: "Deixar de seguir @{username}? Esta conta {relationship}.",
+    confirmCancelRequest: "Cancelar a solicitação para seguir @{username}?",
     confirmNonFollower: "não segue você de volta",
     confirmMutual: "segue você atualmente",
     confirmBatchTitle: "Deixar de seguir as contas selecionadas?",
     confirmBatchBody:
-      "{count} contas serão processadas uma por vez com as configurações de segurança atuais.",
+      "Contas selecionadas: {count}. Cada ação é enviada separadamente, de acordo com suas configurações de segurança.",
     cancel: "Cancelar",
     confirmUnfollow: "Deixar de seguir",
     copyDiagnostics: "Copiar relatório de diagnóstico",
-    diagnosticsCopied: "Relatório copiado sem nomes, IDs, cookies ou tokens.",
+    diagnosticsCopied: "Relatório copiado. Ele não contém nomes de usuário, IDs, cookies ou tokens.",
+    diagnosticsCopyFailed: "Não foi possível copiar o relatório de diagnóstico. Tente novamente.",
     advancedTitle: "Modo avançado",
-    advancedSummary: "Limites da extensão",
     advancedLabel: "Desativar limites de segurança da extensão",
     advancedHelp:
       "Os limites do Instagram continuam valendo. O modo avançado desliga após 15 minutos.",
     advancedExpired: "O modo avançado foi desativado automaticamente após 15 minutos.",
-    footerNote:
-      "As ações são confirmadas com o Instagram antes de atualizar a interface.",
     followingTitle: "Seguindo",
     followersTitle: "Seguidores",
-    resultCount: "{count} conta",
-    resultCountPlural: "{count} contas",
+    resultCount: "{count} contas",
+    resultCountOne: "{count} conta",
     filteredCount: "{count} de {total} contas",
     noUsersTitle: "Nenhuma conta nesta lista",
-    noUsersBody: "O Instagram retornou uma lista vazia para esta visualização.",
+    noUsersBody: "O Instagram não retornou nenhuma conta para esta lista.",
+    noUnfollowedTitle: "Nenhuma conta para seguir de novo",
+    noUnfollowedBody: "As contas que você deixar de seguir aparecem aqui enquanto a extensão estiver aberta.",
     noSearchTitle: "Nenhuma conta encontrada",
     noSearchBody: "Tente outro nome de usuário ou nome.",
-    noFilterTitle: "Tudo certo por aqui",
-    noFilterBody: "Nenhuma conta corresponde a este filtro.",
+    noFilterTitle: "Nenhuma conta neste filtro",
+    noFilterBody: "Escolha outro filtro para ver as demais contas.",
     loginRequired:
       "Entre no Instagram e abra a extensão novamente para gerenciar suas conexões.",
     loadError:
       "O Instagram não conseguiu carregar esta lista. Aguarde um momento e tente novamente.",
     mutual: "Vocês se seguem",
     notFollowingYou: "Não segue você de volta",
-    youDontFollow: "Você não segue de volta",
+    youDontFollow: "Você não segue esta conta",
     neither: "Vocês não se seguem",
     requestSent: "Solicitação enviada",
     follow: "Seguir",
@@ -212,28 +233,33 @@ const translations = {
     unfollowingLoading: "Deixando de seguir…",
     cancellingLoading: "Cancelando…",
     minuteLimit:
-      "Você atingiu o limite de ações de {action} por minuto da extensão. Aguarde antes de tentar novamente.",
+      "Você atingiu o limite por minuto da extensão. Aguarde antes de tentar de novo.",
     hourLimit:
-      "Você atingiu o limite de ações de {action} por hora da extensão. Aguarde antes de tentar novamente.",
-    actionFollow: "seguir",
-    actionUnfollow: "deixar de seguir",
+      "Você atingiu o limite por hora da extensão. Aguarde antes de tentar de novo.",
     instagramBlocked:
-      "O Instagram bloqueou a ação de {action}: {reason}. O modo avançado desativa apenas os limites da extensão.",
-    instagramRejected: "O Instagram recusou a ação de {action}: {reason}.",
+      "O Instagram restringiu esta ação temporariamente. Aguarde antes de tentar de novo.",
+    instagramRateLimited: "O Instagram recebeu muitas solicitações. Aguarde antes de tentar de novo.",
+    instagramVerificationRequired: "Abra o Instagram e conclua a verificação da conta antes de tentar de novo.",
     relationshipUnchanged:
-      "O Instagram respondeu à ação de {action}, mas a relação entre as contas não mudou.",
-    actionFailed: "O Instagram não conseguiu concluir a ação de {action}.",
+      "O Instagram não confirmou a mudança. Atualize a lista para conferir o estado atual.",
+    actionFailed: "O Instagram não conseguiu concluir esta ação. Tente novamente.",
   },
 };
 
 let currentLocale = "en";
+let numberFormat = new Intl.NumberFormat("en-US");
+let activeNotice = null;
+let loadingProgressCount = null;
 
 function t(key, values = {}) {
-  const template = translations[currentLocale]?.[key] || translations.en[key] || key;
-  return Object.entries(values).reduce(
-    (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
-    template
-  );
+  const messages = translations[currentLocale];
+  const singular = values.count === 1 ? messages[key + "One"] : undefined;
+  const template = singular ?? messages[key] ?? translations.en[key] ?? key;
+  return template.replace(/\{(\w+)\}/g, (placeholder, name) => {
+    if (!Object.hasOwn(values, name)) return placeholder;
+    const value = values[name];
+    return typeof value === "number" ? numberFormat.format(value) : String(value);
+  });
 }
 
 function getPreferredLocale() {
@@ -254,10 +280,8 @@ const filterNotFollowedBackButton = document.getElementById(
   "filterNotFollowedBackButton"
 );
 const overlay = document.getElementById("overlay");
-const infoText = document.getElementById("info-text");
 const title = document.getElementById("title");
 const workspace = document.getElementById("workspace");
-const listTabs = document.getElementById("listTabs");
 const introBlock = document.querySelector(".intro-block");
 const userList = document.getElementById("userList");
 const resultsSummary = document.getElementById("resultsSummary");
@@ -275,11 +299,19 @@ const confirmDialog = document.getElementById("confirmDialog");
 const confirmTitle = document.getElementById("confirmTitle");
 const confirmBody = document.getElementById("confirmBody");
 const acceptConfirmButton = document.getElementById("acceptConfirmButton");
+const confirmAccounts = document.getElementById("confirmAccounts");
+const showUnfollowedButton = document.getElementById("showUnfollowedButton");
+const selectVisibleButton = document.getElementById("selectVisibleButton");
+const batchActionButton = document.getElementById("batchActionButton");
+const lookupUsernameButton = document.getElementById("lookupUsernameButton");
+const filterUnfollowedButton = document.getElementById("filterUnfollowedButton");
 let confirmResolver = null;
 let confirmPreviousFocus = null;
 
 function setLocale(locale, persist = true) {
   currentLocale = locale === "pt" ? "pt" : "en";
+  const languageTag = currentLocale === "pt" ? "pt-BR" : "en-US";
+  numberFormat = new Intl.NumberFormat(languageTag);
   if (persist) {
     window.postMessage(
       { mifStorage: true, action: "setLocale", payload: currentLocale },
@@ -289,50 +321,69 @@ function setLocale(locale, persist = true) {
 
   document
     .getElementById("manage-instagram-followers-root")
-    ?.setAttribute("lang", currentLocale === "pt" ? "pt-BR" : "en");
+    ?.setAttribute("lang", languageTag);
 
-  document.querySelectorAll("[data-i18n]").forEach((element) => {
+  overlay.querySelectorAll("[data-i18n]").forEach((element) => {
     element.textContent = t(element.dataset.i18n);
   });
-  document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+  overlay.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
     element.placeholder = t(element.dataset.i18nPlaceholder);
   });
-  document.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
+  overlay.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
     element.setAttribute("aria-label", t(element.dataset.i18nAriaLabel));
   });
-  document.querySelectorAll(".language-button").forEach((button) => {
+  overlay.querySelectorAll(".language-button").forEach((button) => {
     button.setAttribute(
       "aria-pressed",
       String(button.dataset.locale === currentLocale)
     );
   });
 
+  renderNotice();
+  if (listsLoading) renderLoadingProgress();
   if (caller) {
-    if (searchInput.value.trim()) {
-      searchInput.dispatchEvent(new Event("input", { bubbles: true }));
-    } else {
-      renderCurrentUsers();
-    }
+    title.textContent = t(caller === "Followers" ? "followersTitle" : "followingTitle");
+    updateFilterCounts();
+    if (!actionRunning) renderCurrentUsers();
     updateUpdatedAt();
+    updateBatchBar();
   }
 }
 
-function showNotice(message, tone = "error") {
-  noticeText.textContent = message;
+function renderNotice() {
+  if (!activeNotice) return;
+  const { key, values } = activeNotice;
+  noticeText.textContent = t(key, {
+    ...values,
+    ...(values.reasonKey && { reason: t(values.reasonKey) }),
+  });
+}
+
+function showNotice(key, values = {}, tone = "error", showUnfollowed = false) {
+  delete notice.dataset.lookup;
+  showUnfollowedButton.hidden = !showUnfollowed;
+  activeNotice = { key, values };
+  renderNotice();
   notice.dataset.tone = tone;
   notice.hidden = false;
 }
 
 function dismissNotice() {
   notice.hidden = true;
+  activeNotice = null;
   noticeText.textContent = "";
   delete notice.dataset.tone;
+  delete notice.dataset.lookup;
 }
 
 function closeExtension() {
   batchCancelled = true;
-  document.getElementById("manage-instagram-followers-root")?.remove();
+  viewGeneration += 1;
+  renderGeneration += 1;
+  resolveConfirmation(false);
+  overlay.parentElement?.remove();
   clearTimeout(advancedModeTimer);
+  clearTimeout(searchTimer);
   lifecycle.abort();
 }
 
@@ -357,6 +408,11 @@ document.addEventListener(
 );
 
 function resetUI() {
+  renderGeneration += 1;
+  clearTimeout(searchTimer);
+  lookupRequest?.abort();
+  lookupRequest = null;
+  workspace.scrollTop = 0;
   loadedUsers.clear();
   selectedUserIds.clear();
   currentFilter = "all";
@@ -365,7 +421,6 @@ function resetUI() {
   sortSelect.value = "relationship";
   title.textContent =
     caller === "Followers" ? t("followersTitle") : t("followingTitle");
-  title.style.display = "flex";
   document
     .querySelectorAll(".filter")
     .forEach((element) => {
@@ -374,27 +429,30 @@ function resetUI() {
     });
   filterAllButton.classList.add("filter-active");
   filterAllButton.setAttribute("aria-pressed", "true");
-  infoText.style.display = "none";
   advancedToggleGroup.style.display = "flex";
   searchGroup.style.display = "grid";
   titleAndFilter.style.display = "flex";
   workspace.hidden = false;
   introBlock.hidden = true;
-  listTabs.hidden = false;
   dismissNotice();
   updateBatchBar();
 }
 
 function showHome() {
+  if (actionRunning) return;
   viewGeneration += 1;
+  renderGeneration += 1;
+  clearTimeout(searchTimer);
+  lookupRequest?.abort();
+  lookupRequest = null;
   batchCancelled = true;
   caller = null;
   currentFilter = "all";
   selectedUserIds.clear();
   userList.innerHTML = "";
   workspace.hidden = true;
-  listTabs.hidden = true;
   introBlock.hidden = false;
+  setLoading(false);
   loadFollowingButton.classList.remove("is-active");
   loadFollowersButton.classList.remove("is-active");
   loadFollowingButton.removeAttribute("aria-current");
@@ -425,25 +483,24 @@ document
       advancedModeTimer = setTimeout(() => {
         advancedModeEnabled = false;
         e.target.checked = false;
-        showNotice(t("advancedExpired"), "warning");
+        showNotice("advancedExpired", {}, "warning");
       }, 15 * 60 * 1000);
     }
   });
 
 async function openList(type, initialFilter = "all") {
-  if (!viewerId) {
-    showNotice(t("loginRequired"));
+  if (actionRunning) return;
+  if (!viewerId || !isSameAccount()) {
+    showNotice("loginRequired");
     return;
   }
   const generation = ++viewGeneration;
   caller = type;
   resetUI();
-  currentFilter = initialFilter;
+  setFilter(initialFilter, false);
   setActiveListTab(type);
   toggleFilterButtons(type);
   await fetchConnections(type, generation);
-  if (generation !== viewGeneration) return;
-  setFilter(initialFilter);
 }
 
 loadFollowersButton.addEventListener("click", () => openList("Followers"));
@@ -490,10 +547,16 @@ let caller = null;
 let currentFilter = "all";
 let lastUpdatedAt = null;
 let searchTimer = null;
+let lookupRequest = null;
+let comparedConnections = null;
 let renderGeneration = 0;
 let viewGeneration = 0;
+let listsLoading = false;
+let listsReady = false;
+let actionRunning = false;
 let visibleUserIds = [];
 const selectedUserIds = new Set();
+const recentlyUnfollowed = new Map();
 let batchCancelled = false;
 const diagnostics = { lastError: null, lastEndpoint: null, lastStatus: null };
 let followUnfollowAttempts = { follow: [], unfollow: [] };
@@ -511,7 +574,24 @@ function persistRateLimitState() {
 
 searchInput.addEventListener("input", () => {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(renderCurrentUsers, 150);
+  lookupRequest?.abort();
+  lookupRequest = null;
+  if (notice.dataset.lookup === "true") dismissNotice();
+  clearSelection();
+  syncLookupButton();
+  searchTimer = setTimeout(() => {
+    workspace.scrollTop = 0;
+    renderCurrentUsers();
+  }, 150);
+});
+searchInput.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.isComposing) return;
+  event.preventDefault();
+  lookupFollowingUsername();
+});
+lookupUsernameButton.addEventListener("click", () => {
+  searchInput.focus({ preventScroll: true });
+  lookupFollowingUsername();
 });
 sortSelect.addEventListener("change", renderCurrentUsers);
 
@@ -520,45 +600,48 @@ function normalizeConnectionUser(user, type, connectionOrder) {
 }
 
 function setLoading(isLoading) {
+  listsLoading = isLoading;
+  searchInput.disabled = isLoading || actionRunning;
   const loader = document.getElementById("loader");
   if (isLoading) {
-    document.getElementById("loadingProgress").textContent = t(
-      "loadingConnections"
-    );
+    loadingProgressCount = null;
+    renderLoadingProgress();
   }
   loader.style.display = isLoading ? "flex" : "none";
   userList.style.display = isLoading ? "none" : caller ? "flex" : "none";
   document
     .querySelector(".my-component")
     ?.setAttribute("aria-busy", String(isLoading));
-  document.querySelectorAll(".data-action-control").forEach((element) => {
-    element.disabled = isLoading;
-    element.setAttribute("aria-disabled", String(isLoading));
+  overlay.querySelectorAll(".data-action-control").forEach((element) => {
+    element.disabled = isLoading || actionRunning ||
+      (!listsReady && (element.dataset.filter || element.classList.contains("sort-select")));
   });
+  syncLookupButton();
+}
+
+function renderLoadingProgress() {
+  document.getElementById("loadingProgress").textContent = loadingProgressCount === null
+    ? t("loadingConnections")
+    : t("loadingPage", { count: loadingProgressCount });
 }
 
 function updateResultsMeta(users) {
-  const total = loadedUsers.size;
+  const total = currentFilter === "unfollowed" ? recentlyUnfollowed.size : loadedUsers.size;
   const count = users.length;
   resultsSummary.textContent =
-    currentFilter !== "all" || count !== total
+    (currentFilter !== "all" && currentFilter !== "unfollowed") || count !== total
       ? t("filteredCount", { count, total })
-      : t(count === 1 ? "resultCount" : "resultCountPlural", { count });
+      : t("resultCount", { count });
 }
 
 function renderEmptyState(reason = "empty") {
-  const titleKey =
-    reason === "search"
-      ? "noSearchTitle"
-      : reason === "filter"
-      ? "noFilterTitle"
-      : "noUsersTitle";
-  const bodyKey =
-    reason === "search"
-      ? "noSearchBody"
-      : reason === "filter"
-      ? "noFilterBody"
-      : "noUsersBody";
+  const emptyStates = {
+    search: ["noSearchTitle", "noSearchBody"],
+    filter: ["noFilterTitle", "noFilterBody"],
+    unfollowed: ["noUnfollowedTitle", "noUnfollowedBody"],
+    empty: ["noUsersTitle", "noUsersBody"],
+  };
+  const [titleKey, bodyKey] = emptyStates[reason];
 
   userList.innerHTML = `
     <div class="empty-state">
@@ -573,48 +656,66 @@ function renderEmptyState(reason = "empty") {
   userList.style.display = "flex";
 }
 
+async function fetchConnectionPage(type, params, signal = lifecycle.signal) {
+  if (!isSameAccount()) throw new Error(t("loginRequired"));
+  const response = await fetch(
+    `/api/v1/friendships/${viewerId}/${type.toLowerCase()}/?${params}`,
+    {
+      credentials: "same-origin",
+      cache: "no-store",
+      signal: AbortSignal.any([signal, lifecycle.signal, AbortSignal.timeout(20000)]),
+      headers: getInstagramHeaders(),
+    }
+  );
+  diagnostics.lastEndpoint = `${type.toLowerCase()} list`;
+  diagnostics.lastStatus = response.status;
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+  const data = await response.json();
+  if (data.status && data.status !== "ok") {
+    throw new Error(data.message || `Instagram returned ${data.status}`);
+  }
+  if (!Array.isArray(data.users) || !isSameAccount()) {
+    throw new Error("Instagram returned an invalid list.");
+  }
+  return data;
+}
+
 async function requestConnections(type) {
-  const users = [];
+  const users = new Map();
+  const visitedCursors = new Set();
   let nextMaxId = null;
 
   do {
-    const params = new URLSearchParams({ count: "100" });
+    // Larger pages can return a different set of accounts from the web list.
+    const params = new URLSearchParams({ count: "12" });
+    if (type === "Followers") params.set("search_surface", "follow_list_page");
     if (nextMaxId) params.set("max_id", nextMaxId);
 
-    const response = await fetch(
-      `/api/v1/friendships/${viewerId}/${type.toLowerCase()}/?${params}`,
-      {
-        credentials: "include",
-        headers,
+    const data = await fetchConnectionPage(type, params);
+    for (const entry of data.users) {
+      const user = normalizeConnectionUser(entry, type, users.size);
+      if (!user.id || typeof user.username !== "string" || !user.username) {
+        throw new Error("Instagram returned an invalid account.");
       }
-    );
-
-    diagnostics.lastEndpoint = `${type.toLowerCase()} list`;
-    diagnostics.lastStatus = response.status;
-
-    if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
-
-    const data = await response.json();
-    if (data.status && data.status !== "ok") {
-      throw new Error(data.message || `Instagram returned ${data.status}`);
+      if (!users.has(user.id)) users.set(user.id, user);
     }
 
-    if (Array.isArray(data.users)) {
-      // Keep Instagram's paginated sequence so chronological sorting survives
-      // filtering, searching, and cache reconciliation.
-      const pageStartIndex = users.length;
-      users.push(
-        ...data.users.map((user, index) =>
-          normalizeConnectionUser(user, type, pageStartIndex + index)
-        )
-      );
+    if (caller === type && listsLoading) {
+      loadingProgressCount = users.size;
+      renderLoadingProgress();
     }
 
-    document.getElementById("loadingProgress").textContent = t("loadingPage", {
-      count: users.length,
-    });
-
-    nextMaxId = data.next_max_id || null;
+    nextMaxId = data.next_max_id ?? null;
+    if (nextMaxId !== null && nextMaxId !== "") {
+      nextMaxId = String(nextMaxId);
+      if (visitedCursors.has(nextMaxId)) {
+        throw new Error("Instagram repeated a pagination cursor.");
+      }
+      visitedCursors.add(nextMaxId);
+    } else if (data.has_more === true || data.more_available === true) {
+      throw new Error("Instagram returned an incomplete list.");
+    }
   } while (nextMaxId);
 
   return users;
@@ -627,6 +728,43 @@ function refreshRelationshipFlags() {
   );
 }
 
+async function verifyMissingFollowing(following, followers, generation) {
+  if (comparedConnections?.following === following &&
+      comparedConnections.followers === followers) return;
+  const instapi = getInstagramModule("PolarisInstapi");
+  if (typeof instapi?.apiPost !== "function") return;
+
+  // Instagram's own list checks outgoing friendship for the IDs it displays.
+  // Here only followers missing from the paginated Following list need the check.
+  const missing = [...followers.keys()].filter((id) => !following.has(id));
+  const deadline = performance.now() + 2200;
+  for (let offset = 0; offset < missing.length; offset += 12) {
+    if (generation !== viewGeneration || lifecycle.signal.aborted || !isSameAccount()) return;
+    const remaining = deadline - performance.now();
+    if (remaining <= 0) break;
+    let timeout;
+    try {
+      const result = await Promise.race([
+        instapi.apiPost("/api/v1/friendships/show_many/", {
+          body: { user_ids: missing.slice(offset, offset + 12).join(",") },
+        }),
+        new Promise((resolve) => { timeout = setTimeout(resolve, remaining); }),
+      ]);
+      if (!result) break;
+      const data = result?.data ?? result;
+      if (generation !== viewGeneration || !isSameAccount()) return;
+      if (!data?.friendship_statuses || (data.status && data.status !== "ok")) return;
+      core.addConfirmedFollowing(following, followers, data.friendship_statuses);
+    } catch {
+      // The separately paginated lists are still available if this read fails.
+      return;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  comparedConnections = { following, followers };
+}
+
 async function ensureConnections(type) {
   const cacheIsFresh =
     connectionCache[type] &&
@@ -636,8 +774,7 @@ async function ensureConnections(type) {
 
   if (!connectionRequests[type]) {
     connectionRequests[type] = requestConnections(type)
-      .then((users) => {
-        const connections = new Map(users.map((user) => [user.id, user]));
+      .then((connections) => {
         connectionCache[type] = connections;
         connectionCacheUpdatedAt[type] = Date.now();
         return connections;
@@ -647,16 +784,24 @@ async function ensureConnections(type) {
       });
   }
 
-  const connections = await connectionRequests[type];
-  refreshRelationshipFlags();
-  return connections;
+  return connectionRequests[type];
 }
 
-async function fetchConnections(type, generation) {
+async function fetchConnections(type, generation = ++viewGeneration) {
+  lookupRequest?.abort();
+  lookupRequest = null;
   caller = type;
   title.textContent =
     type === "Followers" ? t("followersTitle") : t("followingTitle");
   setLoading(true);
+  listsReady = false;
+  renderGeneration += 1;
+  loadedUsers.clear();
+  resultsSummary.textContent = "";
+  lastUpdatedAt = null;
+  updateUpdatedAt();
+  updateFilterCounts();
+  dismissNotice();
 
   try {
     const companionType = type === "Following" ? "Followers" : "Following";
@@ -665,40 +810,31 @@ async function fetchConnections(type, generation) {
       ensureConnections(companionType),
     ]);
     if (generation !== viewGeneration) return;
+    if (!isSameAccount()) throw new Error(t("loginRequired"));
+    await verifyMissingFollowing(connectionCache.Following, connectionCache.Followers, generation);
+    if (generation !== viewGeneration) return;
+    if (!isSameAccount()) throw new Error(t("loginRequired"));
     refreshRelationshipFlags();
-    const users = [...selectedConnections.values()];
-    loadedUsers.clear();
-    updateUIWithData(users, type);
-    lastUpdatedAt = Date.now();
+    for (const id of recentlyUnfollowed.keys()) {
+      if (connectionCache.Following.has(id)) recentlyUnfollowed.delete(id);
+    }
+    for (const [id, user] of selectedConnections) loadedUsers.set(id, user);
+    listsReady = true;
+    updateFilterCounts();
+    lastUpdatedAt = Math.min(
+      connectionCacheUpdatedAt.Following, connectionCacheUpdatedAt.Followers
+    );
     updateUpdatedAt();
+    renderCurrentUsers();
   } catch (error) {
     if (generation !== viewGeneration) return;
     diagnostics.lastError = error?.message || String(error);
     console.error("Error when fetching data from Instagram:", error);
-    showNotice(t("loadError"));
-    renderEmptyState();
+    showNotice(isSameAccount() ? "loadError" : "loginRequired");
+    userList.replaceChildren();
   } finally {
     if (generation === viewGeneration) setLoading(false);
   }
-}
-
-function updateUIWithData(edges, functionCalled) {
-  searchInput.style.display = "block";
-  populateLoadedUser(edges, functionCalled);
-  updateFilterCounts();
-  renderCurrentUsers();
-}
-
-function populateLoadedUser(users, functionCalled) {
-  if (caller !== functionCalled) {
-    caller = functionCalled;
-  }
-  users.forEach((edge) => {
-    const user = edge.node ?? edge;
-    if (!loadedUsers.has(user.id)) {
-      loadedUsers.set(user.id, user);
-    }
-  });
 }
 
 function getRelationshipState(user) {
@@ -707,52 +843,122 @@ function getRelationshipState(user) {
 
 function updateFilterCounts() {
   const counts = core.countRelationships([...loadedUsers.values()]);
+  counts.unfollowed = recentlyUnfollowed.size;
+  filterUnfollowedButton.hidden = caller !== "Following" ||
+    (!counts.unfollowed && currentFilter !== "unfollowed");
+  filterUnfollowedButton.style.display = "flex";
   document.querySelectorAll("[data-count]").forEach((element) => {
-    element.textContent = String(counts[element.dataset.count] || 0);
+    element.textContent = numberFormat.format(counts[element.dataset.count] ?? 0);
   });
   if (caller === "Following") {
     filterRequestedButton.style.display = counts.requested ? "flex" : "none";
   }
 }
 
-function setFilter(filter) {
+function setFilter(filter, render = true) {
+  if (filter !== currentFilter) selectedUserIds.clear();
   currentFilter = filter || "all";
   document.querySelectorAll(".filter[data-filter]").forEach((button) => {
     const isActive = button.dataset.filter === currentFilter;
     button.classList.toggle("filter-active", isActive);
     button.setAttribute("aria-pressed", String(isActive));
   });
-  renderCurrentUsers();
+  if (render) {
+    workspace.scrollTop = 0;
+    renderCurrentUsers();
+  }
 }
 
 function renderCurrentUsers() {
-  let users = core.filterUsers([...loadedUsers.values()], currentFilter);
-  const searchTerm = searchInput.value.trim().toLocaleLowerCase(currentLocale);
-  if (searchTerm) {
-    users = users.filter(
-      (user) =>
-        user.username.toLocaleLowerCase(currentLocale).includes(searchTerm) ||
-        (user.full_name || "")
-          .toLocaleLowerCase(currentLocale)
-          .includes(searchTerm)
-    );
+  if (!caller || !listsReady) return;
+  const users = currentFilter === "unfollowed" ? [...recentlyUnfollowed.values()] :
+    core.filterUsers([...loadedUsers.values()], currentFilter);
+  const searchTerm = searchInput.value.trim();
+  const matches = core.searchUsers(users, searchTerm);
+  const filteredUsers = core.sortUsers(matches, sortSelect.value, currentLocale);
+  visibleUserIds = filteredUsers
+    .filter((user) => core.getBatchAction(caller, currentFilter, user))
+    .map((user) => user.id);
+  const visibleIds = new Set(visibleUserIds);
+  for (const id of selectedUserIds) {
+    if (!visibleIds.has(id)) selectedUserIds.delete(id);
   }
-  const filteredUsers = core.sortUsers(users, sortSelect.value, currentLocale);
-  visibleUserIds = filteredUsers.map((user) => user.id);
-  document.getElementById("selectVisibleButton").style.display =
-    caller === "Following" && currentFilter === "notFollowingBack"
-      ? "flex"
-      : "none";
+  selectVisibleButton.hidden = !visibleUserIds.length ||
+    !["notFollowingBack", "notFollowedBack", "unfollowed"].includes(currentFilter);
+  selectVisibleButton.style.display = "inline-flex";
+  syncLookupButton();
+  updateBatchBar();
   addUsersToDom(
     filteredUsers,
     filteredUsers.length === 0
       ? searchTerm
         ? "search"
+        : currentFilter === "unfollowed"
+        ? "unfollowed"
         : currentFilter !== "all"
         ? "filter"
         : "empty"
       : null
   );
+}
+
+function syncLookupButton() {
+  lookupUsernameButton.hidden = caller !== "Following" ||
+    currentFilter === "unfollowed" || !/^@?[a-z0-9_.]{1,30}$/i.test(searchInput.value.trim());
+  lookupUsernameButton.disabled = listsLoading || actionRunning || !listsReady || Boolean(lookupRequest);
+}
+
+async function lookupFollowingUsername() {
+  if (lookupUsernameButton.hidden || lookupUsernameButton.disabled) return;
+  const query = searchInput.value.trim();
+  const username = query.replace(/^@/, "").toLowerCase();
+  const existing = [...loadedUsers.values()].find((user) => user.username.toLowerCase() === username);
+  if (existing) {
+    if (!core.filterUsers([existing], currentFilter).length) setFilter("all");
+    return;
+  }
+
+  const request = new AbortController();
+  lookupRequest = request;
+  syncLookupButton();
+  const generation = viewGeneration;
+  const stillCurrent = () => generation === viewGeneration &&
+    !request.signal.aborted && !lifecycle.signal.aborted &&
+    searchInput.value.trim() === query;
+  showNotice("lookupProgress", { username }, "warning");
+  notice.dataset.lookup = "true";
+  try {
+    const data = await fetchConnectionPage(
+      "Following", new URLSearchParams({ query: username }), request.signal
+    );
+    if (!stillCurrent()) return;
+    const entry = data.users.find((user) => user.username?.toLowerCase() === username);
+    if (!entry) {
+      showNotice("lookupNotFound", { username }, "warning");
+      notice.dataset.lookup = "true";
+      return;
+    }
+    const user = normalizeConnectionUser(entry, "Following", loadedUsers.size);
+    if (!user.id) throw new Error("Instagram returned an invalid account.");
+    connectionCache.Following.set(user.id, user);
+    recentlyUnfollowed.delete(user.id);
+    refreshRelationshipFlags();
+    loadedUsers.set(user.id, user);
+    updateFilterCounts();
+    if (!core.filterUsers([user], currentFilter).length) setFilter("all");
+    else renderCurrentUsers();
+    dismissNotice();
+  } catch {
+    if (stillCurrent()) {
+      showNotice(isSameAccount() ? "lookupError" : "loginRequired");
+      notice.dataset.lookup = "true";
+    }
+  } finally {
+    if (lookupRequest === request) {
+      lookupRequest = null;
+      syncLookupButton();
+    }
+  }
 }
 
 function updateUpdatedAt() {
@@ -782,68 +988,65 @@ function addUsersToDom(users, emptyReason = null) {
     if (generation !== renderGeneration) return;
     const fragment = document.createDocumentFragment();
     users.slice(startIndex, startIndex + 80).forEach((user) => {
-    const relationState = getRelationshipState(user);
-    const profileUrl = `https://www.instagram.com/${encodeURIComponent(
-      user.username
-    )}/`;
-    const userDiv = document.createElement("article");
-    userDiv.className = "user";
-    userDiv.dataset.id = user.id;
+      const relationState = getRelationshipState(user);
+      const profileUrl = `https://www.instagram.com/${encodeURIComponent(
+        user.username
+      )}/`;
+      const userDiv = document.createElement("article");
+      userDiv.className = "user";
+      userDiv.dataset.id = user.id;
 
-    const select = document.createElement("input");
-    select.type = "checkbox";
-    select.className = "user-select";
-    select.dataset.id = user.id;
-    select.checked = selectedUserIds.has(user.id);
-    select.setAttribute("aria-label", t("selectAccount", { username: user.username }));
-    select.hidden =
-      caller !== "Following" || relationState.tone !== "nonFollower";
+      const select = document.createElement("input");
+      select.type = "checkbox";
+      select.className = "user-select";
+      select.dataset.id = user.id;
+      select.checked = selectedUserIds.has(user.id);
+      select.setAttribute("aria-label", t("selectAccount", { username: user.username }));
+      select.hidden = !core.getBatchAction(caller, currentFilter, user);
+      select.disabled = actionRunning;
+      const selectionCell = document.createElement("label");
+      selectionCell.className = "selection-cell";
+      selectionCell.hidden = select.hidden;
+      selectionCell.appendChild(select);
 
-    const photoLink = document.createElement("a");
-    photoLink.className = "user-photo-link";
-    photoLink.href = profileUrl;
-    photoLink.target = "_blank";
-    photoLink.rel = "noreferrer";
-    photoLink.setAttribute("aria-label", `@${user.username}`);
+      const photo = document.createElement("img");
+      photo.className = "user-photo";
+      if (user.profile_pic_url) photo.src = user.profile_pic_url;
+      photo.alt = "";
+      photo.width = 36;
+      photo.height = 36;
+      photo.loading = "lazy";
 
-    const photo = document.createElement("img");
-    photo.className = "user-photo";
-    photo.src = user.profile_pic_url;
-    photo.alt = "";
-    photo.width = 44;
-    photo.height = 44;
-    photo.loading = "lazy";
-    photoLink.appendChild(photo);
+      const details = document.createElement("div");
+      details.className = "user-details";
 
-    const details = document.createElement("div");
-    details.className = "user-details";
+      const username = document.createElement("a");
+      username.className = "username";
+      username.href = profileUrl;
+      username.target = "_blank";
+      username.rel = "noreferrer";
+      username.textContent = `@${user.username}`;
 
-    const username = document.createElement("a");
-    username.className = "username";
-    username.href = profileUrl;
-    username.target = "_blank";
-    username.rel = "noreferrer";
-    username.textContent = `@${user.username}`;
+      const fullName = document.createElement("span");
+      fullName.className = "full-name";
+      fullName.textContent = user.full_name || "";
 
-    const fullName = document.createElement("span");
-    fullName.className = "full-name";
-    fullName.textContent = user.full_name || "";
+      const relationshipInfo = document.createElement("span");
+      relationshipInfo.className = "relationship-info";
+      relationshipInfo.dataset.relationship = relationState.tone;
+      relationshipInfo.textContent = t(relationState.infoKey);
 
-    const relationshipInfo = document.createElement("span");
-    relationshipInfo.className = "relationship-info";
-    relationshipInfo.dataset.relationship = relationState.tone;
-    relationshipInfo.textContent = t(relationState.infoKey);
+      details.append(username, fullName);
 
-    details.append(username, fullName, relationshipInfo);
+      const actionButton = document.createElement("button");
+      actionButton.type = "button";
+      actionButton.className = "action-button data-action-control";
+      actionButton.dataset.id = user.id;
+      actionButton.dataset.action = relationState.action;
+      actionButton.disabled = actionRunning;
+      actionButton.textContent = t(currentFilter === "unfollowed" ? "followAgain" : relationState.labelKey);
 
-    const actionButton = document.createElement("button");
-    actionButton.type = "button";
-    actionButton.className = "action-button data-action-control";
-    actionButton.dataset.id = user.id;
-    actionButton.dataset.action = relationState.action;
-    actionButton.textContent = t(relationState.labelKey);
-
-    userDiv.append(select, photoLink, details, actionButton);
+      userDiv.append(selectionCell, photo, details, relationshipInfo, actionButton);
       fragment.appendChild(userDiv);
     });
     userList.appendChild(fragment);
@@ -866,42 +1069,48 @@ userList.addEventListener("change", (event) => {
   updateBatchBar();
 });
 
-const viewerIdMatch = document.body.innerHTML.match(/"viewerId":"(\w+)"/i);
-const appScopedIdentityMatch = document.body.innerHTML.match(
-  /"appScopedIdentity":"(\w+)"/i
-);
-const csrfTokenMatch = document.body.innerHTML.match(
-  /(?<="csrf_token":").+?(?=")/i
-);
-const csrfCookieMatch = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/i);
-const appIdMatch = document.body.innerHTML.match(
-  /(?<="X-IG-App-ID":").+?(?=")/i
-);
-const rolloutHashMatch = document.body.innerHTML.match(
-  /(?<="rollout_hash":").+?(?=")/i
-);
-
-let viewerId = viewerIdMatch ? viewerIdMatch[1] : null;
-viewerId =
-  viewerId || (appScopedIdentityMatch ? appScopedIdentityMatch[1] : null);
-
-const headers = {
-  "Content-Type": "application/x-www-form-urlencoded",
-  "X-Requested-With": "XMLHttpRequest",
-  "X-Asbd-Id": "129477",
-  "X-Ig-Www-Claim": sessionStorage.getItem("www-claim-v2") || "",
-};
-
-if (csrfTokenMatch || csrfCookieMatch) {
-  headers["X-Csrftoken"] = csrfTokenMatch
-    ? csrfTokenMatch[0]
-    : decodeURIComponent(csrfCookieMatch[1]);
+function getCookie(name) {
+  const value = document.cookie.split("; ").find((entry) =>
+    entry.startsWith(name + "=")
+  );
+  return value ? value.slice(name.length + 1) : "";
 }
-headers["X-Ig-App-Id"] = appIdMatch
-  ? appIdMatch[0]
-  : "936619743392459";
-if (rolloutHashMatch) {
-  headers["X-Instagram-Ajax"] = rolloutHashMatch[0];
+
+function getViewerId() {
+  const cookieId = getCookie("ds_user_id");
+  if (/^[1-9]\d*$/.test(cookieId)) return cookieId;
+  const session = getInstagramModule("PolarisViewer")?.getViewerId?.();
+  if (/^[1-9]\d*$/.test(session ?? "")) return String(session);
+  for (const script of document.scripts) {
+    const match = script.textContent.match(/"viewerId"\s*:\s*"([1-9]\d*)"/);
+    if (match) return match[1];
+  }
+  return null;
+}
+
+const viewerId = getViewerId();
+
+function isSameAccount() {
+  return Boolean(viewerId && getViewerId() === viewerId);
+}
+
+function getInstagramHeaders() {
+  const headers = {
+    "X-Requested-With": "XMLHttpRequest",
+    "X-Asbd-Id": "359341",
+    "X-Ig-App-Id": String(
+      getInstagramModule("IGWebAppId")?.appID || "936619743392459"
+    ),
+  };
+  const csrfToken = getCookie("csrftoken");
+  const claim = sessionStorage.getItem("www-claim-v2");
+  const config = getInstagramModule("PolarisConfig");
+  const rollout = typeof config?.get === "function" ? config.get("rollout_hash") : null;
+  if (csrfToken) headers["X-Csrftoken"] = csrfToken;
+  if (claim) headers["X-Ig-Www-Claim"] = claim;
+  if (rollout) headers["X-Instagram-Ajax"] = rollout;
+  headers["X-Ig-Max-Touch-Points"] = String(navigator.maxTouchPoints);
+  return headers;
 }
 
 function isWithinLimit(actionType) {
@@ -922,17 +1131,15 @@ function isWithinLimit(actionType) {
 
   if (attemptsLastMinute >= 5) {
     showNotice(
-      t("minuteLimit", {
-        action: t(actionType === "follow" ? "actionFollow" : "actionUnfollow"),
-      }),
+      "minuteLimit",
+      {},
       "warning"
     );
     return false;
   } else if (attemptsLastHour >= 60) {
     showNotice(
-      t("hourLimit", {
-        action: t(actionType === "follow" ? "actionFollow" : "actionUnfollow"),
-      }),
+      "hourLimit",
+      {},
       "warning"
     );
     return false;
@@ -944,33 +1151,59 @@ function isWithinLimit(actionType) {
 }
 
 const handleActionButtonClick = async (event) => {
-  const userId = event.target.getAttribute("data-id");
-  const action = event.target.getAttribute("data-action");
-
-  if (action === "follow") {
-    if (!isWithinLimit(action)) return;
-    await followUser(userId, event.target);
-  } else if (action === "unfollow") {
-    const user = loadedUsers.get(userId);
+  const { id: userId, action } = event.target.dataset;
+  const user = getActionUser(userId);
+  if (actionRunning || listsLoading || !listsReady || !user || confirmResolver ||
+      action !== getRelationshipState(user).action) return;
+  const generation = viewGeneration;
+  const wasRequested = user.requested_by_viewer;
+  if (action === "unfollow") {
     const confirmed = await requestConfirmation(
-      t("confirmTitle"),
-      t("confirmBody", {
+      t(wasRequested ? "confirmCancelTitle" : "confirmTitle"),
+      t(wasRequested ? "confirmCancelRequest" : "confirmBody", {
         username: user?.username || "",
         relationship: t(
           user?.follows_viewer ? "confirmMutual" : "confirmNonFollower"
         ),
-      })
+      }),
+      wasRequested ? "cancelRequest" : "unfollow"
     );
-    if (!confirmed || !isWithinLimit(action)) return;
-    await unfollowUser(userId, event.target);
+    if (!confirmed || generation !== viewGeneration) return;
+  }
+  if (lifecycle.signal.aborted || !isWithinLimit(action)) return;
+  setActionRunning(true);
+  dismissNotice();
+  try {
+    if (await changeRelationship(userId, action)) {
+      renderCurrentUsers();
+      const noticeKey = action === "follow"
+        ? user.requested_by_viewer ? "requestedNotice" : "followedNotice"
+        : wasRequested ? "canceledRequestNotice" : "unfollowedNotice";
+      showNotice(noticeKey, { username: user.username }, "success", action === "unfollow");
+    }
+  } finally {
+    setActionRunning(false);
   }
 };
 
-function requestConfirmation(titleText, bodyText) {
+function requestConfirmation(titleText, bodyText, action = "unfollow", users = []) {
   if (confirmResolver) confirmResolver(false);
   confirmPreviousFocus = document.activeElement;
   confirmTitle.textContent = titleText;
   confirmBody.textContent = bodyText;
+  confirmAccounts.replaceChildren(...users.map((user) => {
+    const item = document.createElement("li");
+    item.textContent = `@${user.username}`;
+    return item;
+  }));
+  confirmAccounts.hidden = users.length === 0;
+  acceptConfirmButton.removeAttribute("data-i18n");
+  acceptConfirmButton.textContent = t(action === "unfollow" ? "confirmUnfollow" : action);
+  acceptConfirmButton.classList.toggle("danger-button", action !== "follow");
+  acceptConfirmButton.classList.toggle("text-button", action === "follow");
+  for (const sibling of confirmDialog.parentElement.children) {
+    if (sibling !== confirmDialog) sibling.inert = true;
+  }
   confirmDialog.hidden = false;
   acceptConfirmButton.focus({ preventScroll: true });
   return new Promise((resolve) => {
@@ -980,6 +1213,7 @@ function requestConfirmation(titleText, bodyText) {
 
 function resolveConfirmation(value) {
   confirmDialog.hidden = true;
+  for (const sibling of confirmDialog.parentElement.children) sibling.inert = false;
   const resolver = confirmResolver;
   confirmResolver = null;
   resolver?.(value);
@@ -995,47 +1229,20 @@ confirmDialog.addEventListener("click", (event) => {
   if (event.target === confirmDialog) resolveConfirmation(false);
 });
 
-function updateRelationshipInfo(userId) {
-  const userDiv = document.querySelector(`.user[data-id="${userId}"]`);
-  if (!userDiv) return;
-
-  const relationshipInfoDiv = userDiv.querySelector(".relationship-info");
-  const userActionButton = userDiv.querySelector(".action-button");
-  const user = loadedUsers.get(userId);
-  if (!user) return;
-
-  const relationState = getRelationshipState(user);
-  relationshipInfoDiv.textContent = t(relationState.infoKey);
-  relationshipInfoDiv.dataset.relationship = relationState.tone;
-  userActionButton.textContent = t(relationState.labelKey);
-  userActionButton.setAttribute("data-action", relationState.action);
-  delete userActionButton.dataset.state;
-}
-
-function getInstagramErrorMessage(action, response, data) {
-  const actionLabel = t(action === "follow" ? "actionFollow" : "actionUnfollow");
-  const reason =
-    data?.feedback_message ||
-    data?.message ||
-    data?.error_type ||
-    `HTTP ${response.status}`;
-  const wasBlocked =
-    response.status === 401 ||
-    response.status === 403 ||
-    response.status === 429 ||
-    data?.feedback_required ||
-    data?.spam ||
-    data?.require_login ||
-    data?.checkpoint_required ||
-    /feedback_required|checkpoint_required|challenge_required|login_required/i.test(
-      reason
-    );
-
-  if (wasBlocked) {
-    return t("instagramBlocked", { action: actionLabel, reason });
+function getInstagramErrorKey(status, data) {
+  const reason = [data?.error_type, data?.message, data?.feedback_message].join(" ");
+  if (status === 401 || data?.require_login || /login_required/i.test(reason)) {
+    return "loginRequired";
   }
-
-  return t("instagramRejected", { action: actionLabel, reason });
+  if (data?.checkpoint_required || data?.challenge_required ||
+      /checkpoint_required|challenge_required/i.test(reason)) {
+    return "instagramVerificationRequired";
+  }
+  if (status === 429) return "instagramRateLimited";
+  if (status === 403 || data?.feedback_required || data?.spam || /feedback_required/i.test(reason)) {
+    return "instagramBlocked";
+  }
+  return "actionFailed";
 }
 
 const responseMatchesFriendshipAction =
@@ -1068,239 +1275,169 @@ function getInstagramNavigationContext() {
   };
 }
 
-async function performNativeInstagramFollow(userId) {
-  const instapi = getInstagramModule("PolarisInstapi");
-  if (!instapi?.apiPost) return { handled: false, data: null };
-
-  const navigation = getInstagramNavigationContext();
-  const response = await instapi.apiPost(
-    "/api/v1/friendships/create/{target_user_id}/",
-    {
-      body: {
-        container_module: navigation.container_module,
-        include_follow_friction_check: true,
-        nav_chain: navigation.nav_chain,
-        user_id: userId,
-      },
-      path: { target_user_id: userId },
-    }
-  );
-
-  return { handled: true, data: response?.data || response };
-}
-
 async function verifyFriendshipAction(userId, action) {
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    if (attempt > 0) {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-    }
-
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    if (attempt) await new Promise((resolve) => setTimeout(resolve, 500));
+    if (!isSameAccount() || lifecycle.signal.aborted) return null;
     const response = await fetch(
       `/api/v1/friendships/show/${userId}/`,
       {
-        credentials: "include",
-        headers,
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: getInstagramHeaders(),
+        signal: AbortSignal.any([lifecycle.signal, AbortSignal.timeout(5000)]),
       }
     );
-
     diagnostics.lastEndpoint = "friendship verification";
     diagnostics.lastStatus = response.status;
-
-    if (!response.ok) continue;
-
-    const data = await response.json();
-    if (responseMatchesFriendshipAction(data, action)) return true;
+    if (!response.ok) return null;
+    const data = await response.json().catch(() => null);
+    if (responseMatchesFriendshipAction(data, action)) return data;
+    if (!core.getFriendshipStatus(data)) return null;
   }
-
-  return false;
+  return null;
 }
 
 async function performFriendshipAction(userId, action) {
-  if (action === "follow") {
-    try {
-      const nativeResult = await performNativeInstagramFollow(userId);
-      if (nativeResult.handled) {
-        if (
-          responseMatchesFriendshipAction(nativeResult.data, action) ||
-          (await verifyFriendshipAction(userId, action))
-        ) {
-          return nativeResult.data;
-        }
+  if (!isSameAccount()) throw new Error("loginRequired");
+  const operation = action === "follow" ? "create" : "destroy";
+  const body = { ...getInstagramNavigationContext(), user_id: userId };
+  if (action === "follow") body.include_follow_friction_check = true;
 
-        throw new Error(
-          t("relationshipUnchanged", { action: t("actionFollow") })
-        );
+  diagnostics.lastEndpoint = operation + " friendship action";
+  diagnostics.lastStatus = null;
+  const instapi = getInstagramModule("PolarisInstapi");
+  let data;
+  let response = null;
+  try {
+    if (typeof instapi?.apiPost === "function") {
+      const result = await instapi.apiPost(
+        `/api/v1/friendships/${operation}/{target_user_id}/`,
+        { body, path: { target_user_id: userId } }
+      );
+      data = result?.data ?? result;
+      diagnostics.lastStatus = result?.status ?? 200;
+    } else {
+      response = await fetch(`/api/v1/friendships/${operation}/${userId}/`, {
+        method: "POST",
+        headers: {
+          ...getInstagramHeaders(),
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        credentials: "same-origin",
+        body: new URLSearchParams(body),
+        signal: AbortSignal.any([lifecycle.signal, AbortSignal.timeout(15000)]),
+      });
+      diagnostics.lastStatus = response.status;
+      data = await response.json().catch(() => null);
+    }
+  } catch (error) {
+    if (lifecycle.signal.aborted) throw error;
+    if (error?.response) {
+      data = error.response.data;
+      const status = error.response.status;
+      diagnostics.lastStatus = Number.isInteger(status) ? status : null;
+      if (data || Number.isInteger(status)) {
+        throw new Error(getInstagramErrorKey(status, data));
       }
-    } catch (error) {
-      const reason =
-        error?.response?.data?.feedback_message ||
-        error?.response?.data?.message ||
-        error?.message ||
-        "unknown error";
-      throw new Error(
-        t("instagramRejected", { action: t("actionFollow"), reason })
+    }
+  }
+
+  if ((response && !response.ok) || (data?.status && data.status !== "ok") ||
+      data?.feedback_required || data?.checkpoint_required || data?.require_login) {
+    throw new Error(getInstagramErrorKey(response?.status ?? diagnostics.lastStatus, data));
+  }
+
+  if (isSameAccount() && responseMatchesFriendshipAction(data, action)) {
+    return core.getFriendshipStatus(data);
+  }
+  // An uncertain outcome is checked with reads only.
+  const verified = await verifyFriendshipAction(userId, action).catch(() => null);
+  if (verified && isSameAccount()) return core.getFriendshipStatus(verified);
+  throw new Error(isSameAccount() ? "relationshipUnchanged" : "loginRequired");
+}
+
+function setActionRunning(running) {
+  actionRunning = running;
+  if (running) lookupRequest?.abort();
+  setLoading(listsLoading);
+  overlay.querySelectorAll(".language-button").forEach((button) => {
+    button.disabled = running;
+  });
+  userList.querySelectorAll(".user-select").forEach((checkbox) => {
+    checkbox.disabled = running;
+  });
+}
+
+function getActionUser(userId) {
+  return (currentFilter === "unfollowed" ? recentlyUnfollowed : loadedUsers).get(userId);
+}
+
+async function changeRelationship(userId, action) {
+  const user = getActionUser(userId);
+  if (!user || !listsReady || lifecycle.signal.aborted ||
+      getRelationshipState(user).action !== action) return false;
+  const button = userList.querySelector(`.action-button[data-id="${userId}"]`);
+  if (button) {
+    button.dataset.state = "loading";
+    button.textContent = t(action === "follow" ? "followingLoading"
+      : user.requested_by_viewer ? "cancellingLoading" : "unfollowingLoading");
+  }
+  try {
+    const status = await performFriendshipAction(userId, action);
+    if (lifecycle.signal.aborted || !isSameAccount()) return false;
+    const isFollowing = status.following === true;
+    const isRequested = status.outgoing_request === true;
+    const following = connectionCache.Following;
+    const follower = connectionCache.Followers?.get(userId);
+    for (const entry of new Set([user, following?.get(userId), follower])) {
+      if (!entry) continue;
+      entry.followed_by_viewer = isFollowing;
+      entry.requested_by_viewer = isRequested;
+    }
+    if (isFollowing || isRequested) {
+      recentlyUnfollowed.delete(userId);
+      if (following && !following.has(userId)) {
+        let newestOrder = 0;
+        for (const entry of following.values()) {
+          newestOrder = Math.min(newestOrder, entry._connection_order);
+        }
+        following.set(userId, { ...user, _connection_order: newestOrder - 1 });
+      }
+      if (caller === "Following" && following?.has(userId)) {
+        loadedUsers.set(userId, following.get(userId));
+      }
+    } else {
+      recentlyUnfollowed.set(userId, { ...user });
+      following?.delete(userId);
+      if (caller === "Following") loadedUsers.delete(userId);
+    }
+    selectedUserIds.delete(userId);
+    updateBatchBar();
+    updateFilterCounts();
+    return true;
+  } catch (error) {
+    if (!lifecycle.signal.aborted) {
+      diagnostics.lastError = error?.message || String(error);
+      showNotice(Object.hasOwn(translations.en, error?.message) ? error.message : "actionFailed");
+    }
+    return false;
+  } finally {
+    if (button) {
+      delete button.dataset.state;
+      button.textContent = t(
+        currentFilter === "unfollowed" ? "followAgain" : getRelationshipState(user).labelKey
       );
     }
   }
-
-  const requests =
-    action === "unfollow"
-      ? [
-          {
-            endpoint: `https://i.instagram.com/api/v1/web/friendships/${userId}/unfollow/`,
-          },
-          { endpoint: `/api/v1/friendships/destroy/${userId}/` },
-        ]
-      : [
-          {
-            endpoint: `/api/v1/friendships/create/${userId}/`,
-            body: new URLSearchParams({
-              container_module: "profile",
-              include_follow_friction_check: "true",
-              nav_chain: "PolarisFeedRoot:feedPage:1:via_cold_start",
-              user_id: userId,
-            }),
-          },
-        ];
-  let lastError = null;
-
-  for (const request of requests) {
-    diagnostics.lastEndpoint = request.endpoint.includes("unfollow")
-      ? "unfollow action"
-      : request.endpoint.includes("destroy")
-      ? "unfollow fallback"
-      : "follow action";
-    const response = await fetch(request.endpoint, {
-      method: "POST",
-      headers,
-      credentials: "include",
-      body: request.body,
-    });
-    diagnostics.lastStatus = response.status;
-
-    let data = null;
-    try {
-      data = await response.json();
-    } catch (error) {
-      console.warn("Instagram returned a non-JSON response:", error);
-    }
-
-    if (!response.ok || data?.status === "fail") {
-      lastError = new Error(getInstagramErrorMessage(action, response, data));
-      if (
-        response.status === 401 ||
-        response.status === 403 ||
-        response.status === 429 ||
-        data?.feedback_required ||
-        data?.checkpoint_required
-      ) {
-        throw lastError;
-      }
-      continue;
-    }
-
-    if (
-      responseMatchesFriendshipAction(data, action) ||
-      (await verifyFriendshipAction(userId, action))
-    ) {
-      return data;
-    }
-
-    lastError = new Error(
-      t("relationshipUnchanged", {
-        action: t(action === "follow" ? "actionFollow" : "actionUnfollow"),
-      })
-    );
-  }
-
-  throw (
-    lastError ||
-    new Error(
-      t("actionFailed", {
-        action: t(action === "follow" ? "actionFollow" : "actionUnfollow"),
-      })
-    )
-  );
 }
-
-const followUser = async (userId, button) => {
-  button.disabled = true;
-  button.dataset.state = "loading";
-  button.textContent = t("followingLoading");
-  dismissNotice();
-  try {
-    await performFriendshipAction(userId, "follow");
-    console.log("User followed successfully.");
-    button.setAttribute("data-action", "unfollow");
-    const user = loadedUsers.get(userId);
-    user.followed_by_viewer = true;
-    user.requested_by_viewer = false;
-    connectionCache.Following?.set(userId, user);
-    connectionCacheUpdatedAt.Following = Date.now();
-    updateRelationshipInfo(userId, "follow");
-    updateFilterCounts();
-    renderCurrentUsers();
-    return true;
-  } catch (error) {
-    diagnostics.lastError = error?.message || String(error);
-    const user = loadedUsers.get(userId);
-    if (user) button.textContent = t(getRelationshipState(user).labelKey);
-    showNotice(error.message || t("actionFailed", { action: t("actionFollow") }));
-    console.error("Error in the follow request:", error);
-    return false;
-  } finally {
-    delete button.dataset.state;
-    button.disabled = false;
-  }
-};
-
-const unfollowUser = async (userId, button) => {
-  button.disabled = true;
-  const userBeforeAction = loadedUsers.get(userId);
-  button.dataset.state = "loading";
-  button.textContent = t(
-    userBeforeAction?.requested_by_viewer
-      ? "cancellingLoading"
-      : "unfollowingLoading"
-  );
-  dismissNotice();
-  try {
-    await performFriendshipAction(userId, "unfollow");
-    console.log("User unfollowed successfully.");
-    button.setAttribute("data-action", "follow");
-    const user = loadedUsers.get(userId);
-    user.followed_by_viewer = false;
-    user.requested_by_viewer = false;
-    connectionCache.Following?.delete(userId);
-    connectionCacheUpdatedAt.Following = Date.now();
-    if (caller === "Following") loadedUsers.delete(userId);
-    updateRelationshipInfo(userId, "unfollow");
-    selectedUserIds.delete(userId);
-    updateFilterCounts();
-    renderCurrentUsers();
-    updateBatchBar();
-    return true;
-  } catch (error) {
-    diagnostics.lastError = error?.message || String(error);
-    const user = loadedUsers.get(userId);
-    if (user) button.textContent = t(getRelationshipState(user).labelKey);
-    showNotice(
-      error.message || t("actionFailed", { action: t("actionUnfollow") })
-    );
-    console.error("Error in the unfollow request:", error);
-    return false;
-  } finally {
-    delete button.dataset.state;
-    button.disabled = false;
-  }
-};
 
 document.querySelectorAll(".filter[data-filter]").forEach((button) => {
   button.addEventListener("click", () => setFilter(button.dataset.filter));
 });
 
 document.getElementById("refreshButton").addEventListener("click", async () => {
-  if (!caller) return;
+  if (!caller || listsLoading || actionRunning) return;
   connectionCache.Following = null;
   connectionCache.Followers = null;
   connectionCacheUpdatedAt.Following = 0;
@@ -1312,85 +1449,105 @@ document.getElementById("refreshButton").addEventListener("click", async () => {
 
 function updateBatchBar() {
   const count = selectedUserIds.size;
-  batchBar.hidden = count === 0;
+  batchBar.hidden = count === 0 && !batchRunning;
   selectionSummary.textContent = t("selectedCount", { count });
+  const first = getActionUser(selectedUserIds.values().next().value);
+  const action = first && core.getBatchAction(caller, currentFilter, first);
+  batchActionButton.hidden = !action;
+  batchActionButton.textContent = t(action === "follow" ? "followSelected" : "unfollowSelected");
+  batchActionButton.classList.toggle("danger-button", action === "unfollow");
 }
 
-document.getElementById("clearSelectionButton").addEventListener("click", () => {
+function clearSelection() {
   selectedUserIds.clear();
-  document
+  userList
     .querySelectorAll(".user-select")
     .forEach((checkbox) => (checkbox.checked = false));
   updateBatchBar();
-});
+}
+document.getElementById("clearSelectionButton").addEventListener("click", clearSelection);
 
-document.getElementById("selectVisibleButton").addEventListener("click", () => {
-  visibleUserIds.forEach((id) => {
-    const user = loadedUsers.get(id);
-    if (user && getRelationshipState(user).tone === "nonFollower") {
-      selectedUserIds.add(id);
-    }
-  });
+selectVisibleButton.addEventListener("click", () => {
+  visibleUserIds.forEach((id) => selectedUserIds.add(id));
   renderCurrentUsers();
-  updateBatchBar();
 });
 
-document
-  .getElementById("unfollowSelectedButton")
-  .addEventListener("click", async () => {
-    const ids = [...selectedUserIds].filter((id) =>
-      loadedUsers.get(id)?.followed_by_viewer
-    );
-    if (!ids.length) return;
+showUnfollowedButton.addEventListener("click", () => {
+  if (actionRunning || listsLoading || !recentlyUnfollowed.size) return;
+  dismissNotice();
+  if (caller !== "Following") {
+    openList("Following", "unfollowed");
+    return;
+  }
+  searchInput.value = "";
+  setFilter("unfollowed");
+});
+
+let batchRunning = false;
+batchActionButton.addEventListener("click", async () => {
+    if (listsLoading || !listsReady || actionRunning || confirmResolver) return;
+    const generation = viewGeneration;
+    const filter = currentFilter;
+    const query = searchInput.value;
+    const users = [...selectedUserIds].map(getActionUser).filter(Boolean);
+    if (!users.length) return;
+    const action = core.getBatchAction(caller, filter, users[0]);
+    if (!action || users.some((user) => core.getBatchAction(caller, filter, user) !== action)) return;
     const confirmed = await requestConfirmation(
-      t("confirmBatchTitle"),
-      t("confirmBatchBody", { count: ids.length })
+      t(action === "follow" ? "batchFollowTitle" : "confirmBatchTitle"),
+      t("confirmBatchBody", { count: users.length }),
+      action,
+      users
     );
-    if (!confirmed) return;
+    if (!confirmed || generation !== viewGeneration || filter !== currentFilter ||
+        query !== searchInput.value || lifecycle.signal.aborted) return;
 
     batchCancelled = false;
+    batchRunning = true;
+    setActionRunning(true);
     const stopButton = document.getElementById("stopBatchButton");
-    const batchButton = document.getElementById("unfollowSelectedButton");
     stopButton.hidden = false;
-    batchButton.disabled = true;
     let success = 0;
     let failed = 0;
     let stoppedByLimit = false;
-    for (let index = 0; index < ids.length; index += 1) {
+    for (let index = 0; index < users.length; index += 1) {
       if (batchCancelled) break;
-      if (!isWithinLimit("unfollow")) {
+      if (!isWithinLimit(action)) {
         stoppedByLimit = true;
         break;
       }
       showNotice(
-        t("batchProgress", { current: index + 1, total: ids.length }),
+        "batchProgress",
+        { current: index + 1, total: users.length },
         "warning"
       );
-      const button = document.querySelector(
-        `.action-button[data-id="${ids[index]}"]`
-      );
-      if (!button) {
+      if (await changeRelationship(users[index].id, action)) {
+        success += 1;
+        renderCurrentUsers();
+      } else {
         failed += 1;
-        continue;
+        break;
       }
-      if (await unfollowUser(ids[index], button)) success += 1;
-      else failed += 1;
-      if (index < ids.length - 1) {
+      if (index < users.length - 1) {
         await new Promise((resolve) => setTimeout(resolve, 1500));
       }
     }
     stopButton.hidden = true;
-    batchButton.disabled = false;
+    batchRunning = false;
+    setActionRunning(false);
+    if (lifecycle.signal.aborted) return;
+    renderCurrentUsers();
+    const reviewUnfollowed = action === "unfollow" && success > 0;
+    if (failed) {
+      const reasonKey = notice.dataset.tone === "error" ? activeNotice?.key : "actionFailed";
+      showNotice("batchFailed", { success, reasonKey }, "error", reviewUnfollowed);
+      return;
+    }
     showNotice(
-      stoppedByLimit
-        ? t("batchLimitStopped", {
-            success,
-            remaining: selectedUserIds.size,
-          })
-        : batchCancelled
-        ? t("batchStopped", { success })
-        : t("batchComplete", { success, failed }),
-      failed || batchCancelled || stoppedByLimit ? "warning" : "success"
+      stoppedByLimit ? "batchLimitStopped" : batchCancelled ? "batchStopped" : "batchComplete",
+      { success, remaining: selectedUserIds.size },
+      batchCancelled || stoppedByLimit ? "warning" : "success",
+      reviewUnfollowed
     );
   });
 
@@ -1435,7 +1592,7 @@ document
     const counts = core.countRelationships([...loadedUsers.values()]);
     const report = {
       extension: "Manage Instagram Followers",
-      version: "1.2.1",
+      version: "1.2.2",
       locale: currentLocale,
       view: caller || "home",
       filter: currentFilter,
@@ -1445,8 +1602,12 @@ document
       lastFailure: Boolean(diagnostics.lastError),
       generatedAt: new Date().toISOString(),
     };
-    await navigator.clipboard.writeText(JSON.stringify(report, null, 2));
-    showNotice(t("diagnosticsCopied"), "success");
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(report, null, 2));
+      showNotice("diagnosticsCopied", {}, "success");
+    } catch {
+      showNotice("diagnosticsCopyFailed");
+    }
   });
 
 setLocale(getPreferredLocale(), false);

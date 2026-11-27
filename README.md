@@ -16,7 +16,8 @@
 - **Mutual Followers** – See users you follow who also follow you.
 - **Search** – Find users by name or username using the search bar.
 - **Relationship filters and counts** – View everyone, non-followers, mutual connections, accounts you do not follow, and pending requests.
-- **Safe batch cleanup** – Select non-followers, review the action, and process accounts one at a time.
+- **Batch actions** – Review the exact usernames before unfollowing non-followers or following eligible accounts one at a time.
+- **Follow again** – The Unfollowed here filter keeps confirmed unfollows available for individual or batch follow while the extension is open.
 - **Refresh and sorting** – Refresh the comparison and sort by relationship, username, or name.
 - **English and Portuguese** – Switch languages directly in the interface.
 
@@ -42,11 +43,11 @@ Install directly from the Chrome Web Store:
 
 1. Log in to your Instagram account.
 2. Click the extension icon in the Chrome toolbar.
-3. In the new Instagram tab, click **Find non-followers**.
+3. On Instagram, click **Find non-followers**.
 4. Review the results or switch between **Following** and **Followers**.
 5. Use search and filters, then click **Follow**, **Unfollow**, or **Cancel Request** to manage each user.
 
-The extension always opens in a fresh Instagram tab for a consistent startup. The main **Find non-followers** action opens the most common workflow directly; the other connection lists appear after that first step. Results can be sorted by relationship, newest, oldest, username, or name.
+The extension reuses the active Instagram tab or opens Instagram from another site. Results can be sorted by relationship, newest, oldest, username, or name. In **Following**, type an exact username and choose **Check Instagram** or press **Enter** to check Instagram directly if the account is missing from the loaded list.
 
 ---
 
@@ -77,7 +78,7 @@ The tests cover relationship normalization, filters, counters, sorting, and foll
 
 O **Manage Instagram Followers** ajuda a descobrir quem não segue você de volta, encontrar conexões mútuas, seguir novos seguidores e organizar com segurança a lista de perfis seguidos. A interface pode ser alternada entre inglês e português.
 
-Ao clicar no ícone, a extensão abre uma nova aba do Instagram. O fluxo principal começa no botão **Encontrar quem não me segue**; depois, as listas **Seguindo** e **Seguidores**, busca, ordenação por relação, mais recentes, mais antigos, usuário ou nome, atualização manual, filtros com contadores e seleção múltipla ficam disponíveis.
+A extensão usa a aba ativa do Instagram ou abre uma nova aba quando você está em outro site. Em **Seguindo**, digite um nome de usuário exato e clique em **Consultar Instagram** ou pressione **Enter** se o perfil estiver ausente da lista carregada. O filtro **Deixou de seguir** mostra os perfis removidos enquanto a extensão está aberta e permite segui-los de novo, individualmente ou em lote.
 
 ---
 
